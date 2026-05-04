@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sürpriz Soru!</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #e6f2ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            color: #3399ff;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            padding: 0 20px;
+        }
+
+        #sitem-mesaji {
+            height: 30px;
+            color: #ff4d4d;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            transition: opacity 0.3s;
+        }
+
+        .button-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, background-color 0.3s;
+        }
+
+        .btn-yes {
+            background-color: #40c057;
+            color: white;
+            position: relative; 
+            z-index: 20;
+        }
+
+        .btn-no {
+            background-color: #fa5252;
+            color: white;
+            z-index: 10;
+        }
+
+        .btn-no:active {
+            transform: scale(0.90);
+        }
+
+        #final-scene {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .photo-frame {
+            width: 300px;
+            height: 400px;
+            border: 10px solid white;
+            border-bottom: 40px solid white;
+            border-radius: 5px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+            margin-top: 20px;
+            background-color: white;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 1. Sahne -->
+        <div id="question-scene">
+            <h1>Dünyanın en şanslı sevgilisi kim öğrenmek ister misin? 🤭</h1>
+            <div id="sitem-mesaji"></div> 
+            
+            <div class="button-group">
+                <button id="btn-yes" class="btn-yes">Evet</button>
+                <button id="btn-no" class="btn-no">Hayır</button>
+            </div>
+        </div>
+
+        <!-- 2. Sahne -->
+        <div id="final-scene">
+            <h1>Benim Tabiki ❤️</h1>
+            
+            <div class="photo-frame">
+                <img src="sansli.jpeg" alt="Biz">
+                <h1>İyi ki varsın güzelim</h1>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const sitemMesaji = document.getElementById('sitem-mesaji');
+        const questionScene = document.getElementById('question-scene');
+        const finalScene = document.getElementById('final-scene');
+
+        // State (Durum) Değişkenlerimiz
+        let noClickCount = 0;
+        let yesEscapeCount = 0;
+        let yesScale = 1;
+        
+        // --- EVET BUTONUNUN KAÇMA SAYISINI BURADAN 5 YAPTIK ---
+        const MAX_ESCAPE = 5; 
+
+        // Hayır butonuna basılınca olacaklar
+        btnNo.addEventListener('click', () => {
+            noClickCount++;
+            
+            // Evet butonunu büyüt
+            yesScale += 0.4; 
+            btnYes.style.transform = `scale(${yesScale})`;
+
+            // Sitemkar mesajları ayarla
+            const mesajlar = [
+                "Bence evet demeliydin...",
+                "Emin misin Aşkımmm? Bir daha düşün bence.",
+                "Bu arada hayır demeyi bi boşla!",
+                "Tövvvbee ",
+                "Başka seçenek bırakmadım sana bokmuş"
+            ];
+            
+            // Dizinin sonuna gelirsek son mesajda kalsın
+            const mesajIndex = Math.min(noClickCount - 1, mesajlar.length - 1);
+            sitemMesaji.innerText = mesajlar[mesajIndex];
+        });
+
+        // Evet butonunun kaçma fonksiyonu
+        function runawayYes(e) {
+            // Sadece belirlenen limite kadar kaçsın
+            if (yesEscapeCount < MAX_ESCAPE) {
+                btnYes.style.position = 'fixed';
+                
+                // Buton büyüdükçe bounding box'ı da büyür, bunu hesaba katalım ki ekrandan taşmasın
+                const rect = btnYes.getBoundingClientRect();
+                
+                const maxX = window.innerWidth - rect.width;
+                const maxY = window.innerHeight - rect.height;
+                
+                const randomX = Math.max(0, Math.floor(Math.random() * maxX));
+                const randomY = Math.max(0, Math.floor(Math.random() * maxY));
+                
+                btnYes.style.left = randomX + 'px';
+                btnYes.style.top = randomY + 'px';
+                
+                yesEscapeCount++;
+            }
+        }
+
+        // Fare ile üstüne gelince kaçsın
+        btnYes.addEventListener('mouseenter', runawayYes);
+        
+        // Mobilde dokunulmaya çalışıldığında kaçsın
+        btnYes.addEventListener('touchstart', (e) => {
+            if (yesEscapeCount < MAX_ESCAPE) {
+                e.preventDefault(); 
+                runawayYes();
+            }
+        }, { passive: false });
+
+        // Evet butonuna nihayet tıklandığında olacaklar
+        btnYes.addEventListener('click', () => {
+            // Eğer limit dolduysa artık tıklanıp son sahneye geçebilir
+            if (yesEscapeCount >= MAX_ESCAPE) {
+                questionScene.style.display = 'none';
+                finalScene.style.display = 'flex';
+            }
+        });
+    </script>
+
+</body>
+</html>
